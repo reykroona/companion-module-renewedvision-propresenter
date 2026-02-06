@@ -398,16 +398,19 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Pro6 Stage Display Index',
 						id: 'index',
 						default: '0',
 						regex: Regex.NUMBER,
 					},
 				],
-				callback: async (action) => {
+				callback: async (action, context) => {
+					const index = await context.parseVariablesInString(String(action.options.index).trim())
+
 					const cmd = {
 						action: 'stageDisplaySetIndex',
-						stageDisplayIndex: String(action.options.index),
+						stageDisplayIndex: String(index),
 					}
 					await sendCommand(cmd)
 				},
@@ -497,17 +500,20 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Message',
 						id: 'message',
 						default: '',
 					},
 				],
-				callback: async (action) => {
+				callback: async (action, context) => {
+					const message = await context.parseVariablesInString(String(action.options.message).trim())
+
 					//var message = JSON.stringify(action.options.message);
 					//cmd = '{"action":"stageDisplaySendMessage","stageDisplayMessage":'+message+'}';
 					const cmd = {
 						action: 'stageDisplaySendMessage',
-						stageDisplayMessage: action.options.message,
+						stageDisplayMessage: message,
 					}
 					await sendCommand(cmd)
 				},
@@ -527,6 +533,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Clock Number',
 						id: 'clockIndex',
 						default: '0',
@@ -534,8 +541,9 @@ module.exports = {
 						regex: Regex.NUMBER,
 					},
 				],
-				callback: async (action) => {
-					var clockIndex = String(action.options.clockIndex)
+				callback: async (action, context) => {
+					const parsedClockIndex = await context.parseVariablesInString(String(action.options.clockIndex).trim())
+					var clockIndex = String(parsedClockIndex)
 					const cmd = {
 						action: 'clockStart',
 						clockIndex: clockIndex,
@@ -548,6 +556,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Clock Number',
 						id: 'clockIndex',
 						default: '0',
@@ -555,8 +564,9 @@ module.exports = {
 						regex: Regex.NUMBER,
 					},
 				],
-				callback: async (action) => {
-					var clockIndex = String(action.options.clockIndex)
+				callback: async (action, context) => {
+					const parsedClockIndex = await context.parseVariablesInString(String(action.options.clockIndex).trim())
+					var clockIndex = String(parsedClockIndex)
 					const cmd = {
 						action: 'clockStop',
 						clockIndex: clockIndex,
@@ -569,6 +579,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Clock Number',
 						id: 'clockIndex',
 						default: '0',
@@ -576,8 +587,9 @@ module.exports = {
 						regex: Regex.NUMBER,
 					},
 				],
-				callback: async (action) => {
-					var clockIndex = String(action.options.clockIndex)
+				callback: async (action, context) => {
+					const parsedClockIndex = await context.parseVariablesInString(String(action.options.clockIndex).trim())
+					var clockIndex = String(parsedClockIndex)
 					const cmd = {
 						action: 'clockReset',
 						clockIndex: clockIndex,
@@ -590,6 +602,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'New Name For Clock', // Help person relise that this will rename clock that is updated.
 						id: 'clockName',
 						default: 'Timer',
@@ -598,6 +611,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Clock Number',
 						id: 'clockIndex',
 						default: '0',
@@ -606,6 +620,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Countdown Duration, Elapsed Start Time or Countdown To Time',
 						id: 'clockTime',
 						default: '00:05:00',
@@ -650,6 +665,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Elapsed End Time',
 						id: 'clockElapsedTime',
 						default: '00:10:00',
@@ -657,8 +673,7 @@ module.exports = {
 						regex: '/^[-|+]?\\d*:?\\d*:?\\d*$/',
 					},
 				],
-				callback: async (action) => {
-					var clockIndex = String(action.options.clockIndex)
+				callback: async (action, context) => {
 
 					// Protect against option values which may be missing if this action is called from buttons that were previously saved before these options were added to the clockUpdate action!
 					// If they are missing, then apply default values that result in the oringial bahaviour when it was only updating a countdown timers clockTime and clockOverRun.
@@ -675,8 +690,14 @@ module.exports = {
 						action.options.clockName = ''
 					}
 
+					const clockName = await context.parseVariablesInString(String(action.options.clockName).trim())
+					const parsedClockIndex = await context.parseVariablesInString(String(action.options.clockIndex).trim())
+					let clockTime = await context.parseVariablesInString(String(action.options.clockTime).trim())
+					let clockElapsedTime = await context.parseVariablesInString(String(action.options.clockElapsedTime).trim())
+					var clockIndex = String(parsedClockIndex)
+
 					// Allow +- prefix to update increment/decrement clockTime
-					var newClockTime = action.options.clockTime
+					var newClockTime = clockTime
 					if (newClockTime.charAt(0) == '-' || newClockTime.charAt(0) == '+') {
 						var deltaSeconds = this.instance.convertToTotalSeconds(newClockTime)
 						newClockTime =
@@ -696,7 +717,7 @@ module.exports = {
 					}
 
 					// Allow +- prefix to update increment/decrement clockElapsedTime
-					var newclockElapsedTime = action.options.clockElapsedTime
+					var newclockElapsedTime = clockElapsedTime
 					if (newclockElapsedTime.charAt(0) == '-' || newclockElapsedTime.charAt(0) == '+') {
 						var deltaSeconds = this.instance.convertToTotalSeconds(newclockElapsedTime)
 						newclockElapsedTime =
@@ -728,7 +749,7 @@ module.exports = {
 							action.options.clockType === '1' && this.instance.currentState.internal.proMajorVersion === 7
 								? newClockTime
 								: newclockElapsedTime, // When doing countdown to time (clockType==='1'), Pro7 uses clockElapsed value for the "countdown-to-time", so we grab this from clocktime above where the user has entered it (Pro6 uses clocktime for countdown-to-time value)
-						clockName: action.options.clockName,
+						clockName: clockName,
 					}
 					await sendCommand(cmd)
 				},
@@ -748,6 +769,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Comma Separated List Of Message Token Names',
 						id: 'messageKeys',
 						default: '',
@@ -767,6 +789,8 @@ module.exports = {
 				callback: async (action, context) => {
 					// Picking a var from the dropdown seems to add a space on end (use trim() to ensure field is a just a clean variable)
 					const messageIndex = await context.parseVariablesInString(String(action.options.messageIndex).trim())
+					const messageKeys = await context.parseVariablesInString(String(action.options.messageKeys).trim())
+					const messageValues = await context.parseVariablesInString(String(action.options.messageValues).trim())
 
 					// The below "replace...split dance" for messageKeys and MessageValues produces the required array of items from the comma-separated list of values entered by the user. It also allows double commas (,,) to be treated as an escape method for the user to include a literal comma in the values if desired.
 					// It works by first replacing any double commas with a character 29 (ascii group seperator char), and then replacing any single commas with a character 28 (ascii file seperator char).  Then it can safely replace character 29 with a comma and finally split using character 28 as the separator.
@@ -777,22 +801,16 @@ module.exports = {
 							messageIndex !== 'undefined' && messageIndex !== undefined && parseInt(messageIndex) >= 0
 								? String(messageIndex)
 								: '0',
-						messageKeys: action.options.messageKeys
+						messageKeys: messageKeys
 							.replace(/,,/g, String.fromCharCode(29))
 							.replace(/,/g, String.fromCharCode(28))
 							.replace(/\u001D/g, ',')
 							.split(String.fromCharCode(28)),
-						messageValues: action.options.messageValues
+						messageValues: messageValues
 							.replace(/,,/g, String.fromCharCode(29))
 							.replace(/,/g, String.fromCharCode(28))
 							.replace(/\u001D/g, ',')
 							.split(String.fromCharCode(28)),
-					}
-					// If there is only one message value - then allow parsing of optional variables...
-					if (cmd.messageValues.length == 1) {
-						// Allow parsing of optional variable in the Message values textfield
-						// Picking a var from the dropdown seems to add a space on end (use trim() to ensure field is a just a clean variable)
-						cmd.messageValues[0] = await context.parseVariablesInString(String(cmd.messageValues[0]).trim())
 					}
 					await sendCommand(cmd)
 				},
@@ -830,6 +848,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Audio Item Playlist Path',
 						id: 'audioChildPath',
 						default: '',
@@ -837,10 +856,12 @@ module.exports = {
 						regex: '/^$|^\\d+$|^\\d+(\\.\\d+)*:\\d+$/',
 					},
 				],
-				callback: async (action) => {
+				callback: async (action, context) => {
+					const audioChildPath = await context.parseVariablesInString(String(action.options.audioChildPath).trim())
+
 					const cmd = {
 						action: 'audioStartCue',
-						audioChildPath: action.options.audioChildPath,
+						audioChildPath: audioChildPath,
 					}
 					await sendCommand(cmd)
 				},
@@ -860,6 +881,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Presentation Path',
 						id: 'presentationPath',
 						default: '',
@@ -867,10 +889,12 @@ module.exports = {
 						regex: '/^$|^\\d+$|^\\d+(\\.\\d+)*:\\d+$/',
 					},
 				],
-				callback: async (action) => {
+				callback: async (action, context) => {
+					const presentationPath = await context.parseVariablesInString(String(action.options.presentationPath).trim())
+
 					const cmd = {
 						action: 'timelinePlayPause',
-						presentationPath: action.options.presentationPath,
+						presentationPath: presentationPath,
 					}
 					await sendCommand(cmd)
 				},
@@ -880,6 +904,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Presentation Path',
 						id: 'presentationPath',
 						default: '',
@@ -887,10 +912,12 @@ module.exports = {
 						regex: '/^$|^\\d+$|^\\d+(\\.\\d+)*:\\d+$/',
 					},
 				],
-				callback: async (action) => {
+				callback: async (action, context) => {
+					const presentationPath = await context.parseVariablesInString(String(action.options.presentationPath).trim())
+
 					const cmd = {
 						action: 'timelineRewind',
-						presentationPath: action.options.presentationPath,
+						presentationPath: presentationPath,
 					}
 					await sendCommand(cmd)
 				},
@@ -919,6 +946,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Playlist Name',
 						id: 'playlistName',
 						tooltip:
@@ -926,6 +954,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Presentation Name',
 						id: 'presentationName',
 						tooltip: 'Name of the presentation with the slide you want to trigger (Case Sensitive)',
@@ -947,6 +976,9 @@ module.exports = {
             }, */
 				],
 				callback: async (action, context) => {
+					const playlistName = await context.parseVariablesInString(String(action.options.playlistName).trim())
+					const presentationName = await context.parseVariablesInString(String(action.options.presentationName).trim())
+
 					// Picking a var from the dropdown seems to add a space on end (use trim() to ensure field is a just a clean variable)
 					const slideIndex = await context.parseVariablesInString(String(action.options.slideIndex).trim())
 
@@ -955,10 +987,10 @@ module.exports = {
 						data: {
 							path: [
 								{
-									name: action.options.playlistName,
+									name: playlistName,
 								},
 								{
-									name: action.options.presentationName,
+									name: presentationName,
 								},
 								{
 									index:
@@ -986,6 +1018,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Prop Name',
 						id: 'propName',
 						tooltip: 'Name of the Prop you want to trigger (Case Sensitive)',
@@ -994,6 +1027,7 @@ module.exports = {
 				callback: async (action, context) => {
 					// Picking a var from the dropdown seems to add a space on end (use trim() to ensure field is a just a clean variable)
 					const propIndex = await context.parseVariablesInString(String(action.options.propIndex).trim())
+					const propName = await context.parseVariablesInString(String(action.options.propName).trim())
 
 					const nwCmd = {
 						endpointPath: '/prop/trigger',
@@ -1003,10 +1037,7 @@ module.exports = {
 									propIndex !== 'undefined' && propIndex !== undefined && parseInt(propIndex) > 0
 										? Number(propIndex) - 1
 										: null,
-								name:
-									action.options.propName !== undefined && String(action.options.propName).length > 0
-										? action.options.propName
-										: null,
+								name: propName !== undefined && String(propName).length > 0 ? propName : null,
 							},
 						},
 					}
@@ -1026,6 +1057,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Prop Name',
 						id: 'propName',
 						tooltip: 'Name of the Prop you want to clear (Case Sensitive)',
@@ -1034,6 +1066,7 @@ module.exports = {
 				callback: async (action, context) => {
 					// Picking a var from the dropdown seems to add a space on end (use trim() to ensure field is a just a clean variable)
 					const propIndex = await context.parseVariablesInString(String(action.options.propIndex).trim())
+					const propName = await context.parseVariablesInString(String(action.options.propName).trim())
 
 					const nwCmd = {
 						endpointPath: '/prop/clear',
@@ -1043,10 +1076,7 @@ module.exports = {
 									propIndex !== 'undefined' && propIndex !== undefined && parseInt(propIndex) > 0
 										? Number(propIndex) - 1
 										: null,
-								name:
-									action.options.propName !== undefined && String(action.options.propName).length > 0
-										? action.options.propName
-										: null,
+								name: propName !== undefined && String(propName).length > 0 ? propName : null,
 							},
 						},
 					}
@@ -1066,6 +1096,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Message Name',
 						id: 'messageName',
 						tooltip: 'Name of the Message you want to clear (Case Sensitive)',
@@ -1074,6 +1105,7 @@ module.exports = {
 				callback: async (action, context) => {
 					// Picking a var from the dropdown seems to add a space on end (use trim() to ensure field is a just a clean variable)
 					const messageIndex = await context.parseVariablesInString(String(action.options.messageIndex).trim())
+					const messageName = await context.parseVariablesInString(String(action.options.messageName).trim())
 
 					const nwCmd = {
 						endpointPath: '/message/clear',
@@ -1083,10 +1115,7 @@ module.exports = {
 									messageIndex !== 'undefined' && messageIndex !== undefined && parseInt(messageIndex) > 0
 										? Number(messageIndex) - 1
 										: null,
-								name:
-									action.options.messageName !== undefined && String(action.options.messageName).length > 0
-										? action.options.messageName
-										: null,
+								name: messageName !== undefined && String(messageName).length > 0 ? messageName : null,
 							},
 						},
 					}
@@ -1098,6 +1127,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Media Playlist Name',
 						id: 'playlistName',
 						tooltip: 'Name of the Media PlayList that contains the media file you want to trigger (Case Sensitive)',
@@ -1112,6 +1142,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Media Name',
 						id: 'mediaName',
 						tooltip: 'Name of the media file you want to trigger (Case Sensitive)',
@@ -1120,23 +1151,22 @@ module.exports = {
 				callback: async (action, context) => {
 					// Picking a var from the dropdown seems to add a space on end (use trim() to ensure field is a just a clean variable)
 					const mediaIndex = await context.parseVariablesInString(String(action.options.mediaIndex).trim())
+					const playlistName = await context.parseVariablesInString(String(action.options.playlistName).trim())
+					const mediaName = await context.parseVariablesInString(String(action.options.mediaName).trim())
 
 					const nwCmd = {
 						endpointPath: '/trigger/media',
 						data: {
 							path: [
 								{
-									name: action.options.playlistName,
+									name: playlistName,
 								},
 								{
 									index:
 										mediaIndex !== 'undefined' && mediaIndex !== undefined && parseInt(mediaIndex) > 0
 											? Number(mediaIndex) - 1
 											: null,
-									name:
-										action.options.mediaName !== undefined && String(action.options.mediaName).length > 0
-											? action.options.mediaName
-											: null,
+									name: mediaName !== undefined && String(mediaName).length > 0 ? mediaName : null,
 								},
 							],
 						},
@@ -1149,6 +1179,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Audio Playlist Name',
 						id: 'playlistName',
 						tooltip: 'Name of the Audio PlayList that contains the audio file you want to trigger (Case Sensitive)',
@@ -1163,6 +1194,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Audio Name',
 						id: 'audioName',
 						tooltip: 'Name of the audio file you want to trigger (Case Sensitive)',
@@ -1171,23 +1203,22 @@ module.exports = {
 				callback: async (action, context) => {
 					// Picking a var from the dropdown seems to add a space on end (use trim() to ensure field is a just a clean variable)
 					const audioIndex = await context.parseVariablesInString(String(action.options.audioIndex).trim())
+					const playlistName = await context.parseVariablesInString(String(action.options.playlistName).trim())
+					const audioName = await context.parseVariablesInString(String(action.options.audioName).trim())
 
 					const nwCmd = {
 						endpointPath: '/trigger/audio',
 						data: {
 							path: [
 								{
-									name: action.options.playlistName,
+									name: playlistName,
 								},
 								{
 									index:
 										audioIndex !== 'undefined' && audioIndex !== undefined && parseInt(audioIndex) > 0
 											? Number(audioIndex) - 1
 											: null,
-									name:
-										action.options.audioName !== undefined && String(action.options.audioName).length > 0
-											? action.options.audioName
-											: null,
+									name: audioName !== undefined && String(audioName).length > 0 ? audioName : null,
 								},
 							],
 						},
@@ -1208,6 +1239,7 @@ module.exports = {
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Video Input Name',
 						id: 'videoInputName',
 						tooltip: 'Name of the video input you want to trigger (Case Sensitive)',
@@ -1216,6 +1248,7 @@ module.exports = {
 				callback: async (action, context) => {
 					// Picking a var from the dropdown seems to add a space on end (use trim() to ensure field is a just a clean variable)
 					const videoInputIndex = await context.parseVariablesInString(String(action.options.videoInputIndex).trim())
+					const videoInputName = await context.parseVariablesInString(String(action.options.videoInputName).trim())
 
 					const nwCmd = {
 						endpointPath: '/trigger/video_input',
@@ -1225,10 +1258,7 @@ module.exports = {
 									videoInputIndex !== 'undefined' && videoInputIndex !== undefined && parseInt(videoInputIndex) > 0
 										? Number(videoInputIndex) - 1
 										: null,
-								name:
-									action.options.videoInputName !== undefined && String(action.options.videoInputName).length > 0
-										? action.options.videoInputName
-										: null,
+								name: videoInputName !== undefined && String(videoInputName).length > 0 ? videoInputName : null,
 							},
 						},
 					}
@@ -1240,6 +1270,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'New Random Number Between 1 And:',
 						id: 'randomLimit',
 						default: '10',
@@ -1260,21 +1291,26 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Endpoint Path',
 						id: 'endpointPath',
 						tooltip: 'REST Endpoint path (must start with /)',
 					},
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'JSON Data',
 						id: 'jsonData',
 						tooltip: 'JSON Data (no single quotes, no trailing commas)',
 					},
 				],
-				callback: async (action) => {
+				callback: async (action, context) => {
+					const endpointPath = await context.parseVariablesInString(String(action.options.endpointPath).trim())
+					const jsonData = await context.parseVariablesInString(String(action.options.jsonData).trim())
+
 					const nwCmd = {
-						endpointPath: action.options.endpointPath,
-						data: JSON.parse(String(action.options.jsonData)),
+						endpointPath: endpointPath,
+						data: JSON.parse(String(jsonData)),
 					}
 					await sendNwCommand(nwCmd)
 				},
@@ -1284,6 +1320,7 @@ module.exports = {
 				options: [
 					{
 						type: 'textinput',
+						useVariables: true,
 						label: 'Custom Action',
 						id: 'customAction',
 						default: '{"action":"customAction","customProperty":"customValue"}',
@@ -1291,14 +1328,16 @@ module.exports = {
 							'Advanced use only. Must be a valid JSON action message that ProPresenter understands. An invalid message or even one little mistake can lead to crashes and data loss.',
 					},
 				],
-				callback: async (action) => {
+				callback: async (action, context) => {
+					const customAction = await context.parseVariablesInString(String(action.options.customAction).trim())
+
 					let cmd
 					try {
-						cmd = JSON.parse(String(action.options.customAction))
+						cmd = JSON.parse(String(customAction))
 					} catch (err) {
 						this.instance.log(
 							'debug',
-							'Failed to convert custom action: ' + action.options.customAction + ' to valid JS object: ' + err.message
+							'Failed to convert custom action: ' + customAction + ' to valid JS object: ' + err.message
 						)
 						return
 					}
